@@ -67,6 +67,8 @@ import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.NewDatapackRegistryEvent;
+import net.neoforged.neoforge.registries.NewRegistryEvent;
+import net.neoforged.neoforge.registries.RegistryBuilder;
 import net.neoforged.neoforge.registries.datamaps.RegisterDataMapTypesEvent;
 
 /**
@@ -100,11 +102,12 @@ public class ExMachina
 	{
 		IEventBus gameBus = NeoForge.EVENT_BUS;
 		
-		var connectors = newRegistry(ExMachinaRegistries.CONNECTOR_TYPE);
-		var staticProperties = newRegistry(ExMachinaRegistries.STATIC_PROPERTY_TYPE);
-		var dynamicProperties = newRegistry(ExMachinaRegistries.DYNAMIC_PROPERTY_TYPE);
-		var transmitters =  newRegistry(ExMachinaRegistries.SIGNAL_COMPONENT_TYPE);
-		var mechanicalComponents = newRegistry(ExMachinaRegistries.MECHANICAL_COMPONENT_TYPE);
+		var connectors = defreg(ExMachinaRegistries.CONNECTOR_TYPE);
+		var staticProperties = defreg(ExMachinaRegistries.STATIC_PROPERTY_TYPE);
+		var dynamicProperties = defreg(ExMachinaRegistries.DYNAMIC_PROPERTY_TYPE);
+		var transmitters =  defreg(ExMachinaRegistries.SIGNAL_COMPONENT_TYPE);
+		var mechanicalComponents = defreg(ExMachinaRegistries.MECHANICAL_COMPONENT_TYPE);
+		
 		var gameEvents = defreg(Registries.GAME_EVENT);
 		var attachmentTypes = defreg(NeoForgeRegistries.Keys.ATTACHMENT_TYPES);
 		
@@ -139,6 +142,7 @@ public class ExMachina
 			.build());
 		
 		// subscribe the rest of the mod event listeners
+		modBus.addListener(this::onRegisterRegistries);
 		modBus.addListener(this::onRegisterDataPackRegistries);
 		modBus.addListener(this::onRegisterDataMapTypes);
 		
@@ -148,6 +152,15 @@ public class ExMachina
 		gameBus.addListener(this::onNeighborNotify);
 		gameBus.addListener(this::onVanillaGameEvent);
 		gameBus.addListener(this::onEndOfServerTickEvent);
+	}
+	
+	private void onRegisterRegistries(NewRegistryEvent event)
+	{
+		event.create(new RegistryBuilder<>(ExMachinaRegistries.CONNECTOR_TYPE));
+		event.create(new RegistryBuilder<>(ExMachinaRegistries.STATIC_PROPERTY_TYPE));
+		event.create(new RegistryBuilder<>(ExMachinaRegistries.DYNAMIC_PROPERTY_TYPE));
+		event.create(new RegistryBuilder<>(ExMachinaRegistries.DYNAMIC_PROPERTY_TYPE));
+		event.create(new RegistryBuilder<>(ExMachinaRegistries.MECHANICAL_COMPONENT_TYPE));
 	}
 	
 	private void onRegisterDataPackRegistries(NewDatapackRegistryEvent event)
@@ -242,15 +255,6 @@ public class ExMachina
 	public static Identifier id(String name)
 	{
 		return Identifier.fromNamespaceAndPath(ExMachina.MODID, name);
-	}
-	
-	private static <T> DeferredRegister<T> newRegistry(ResourceKey<Registry<T>> key)
-	{
-		IEventBus modBus = Objects.requireNonNull(ModList.get().getModContainerById(MODID).get().getEventBus());
-		var defreg = DeferredRegister.create(key, ExMachina.MODID);
-		defreg.makeRegistry(builder -> {});
-		defreg.register(modBus);
-		return defreg;
 	}
 	
 	private static <T> DeferredRegister<T> defreg(ResourceKey<Registry<T>> key)

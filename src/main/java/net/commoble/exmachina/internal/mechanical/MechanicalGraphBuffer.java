@@ -10,7 +10,6 @@ import java.util.function.Function;
 
 import org.apache.commons.lang3.math.Fraction;
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -35,19 +34,11 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public final class MechanicalGraphBuffer extends SavedData
 {
 	private static final Codec<MechanicalGraphBuffer> CODEC = MapCodec.unitCodec(MechanicalGraphBuffer::new); 
-	private static final SavedDataType<MechanicalGraphBuffer> TYPE = new SavedDataType<>(ExMachina.id("mechanicalgraphbuffer"), MechanicalGraphBuffer::create, MechanicalGraphBuffer::codec);
+	private static final SavedDataType<MechanicalGraphBuffer> TYPE = new SavedDataType<>(ExMachina.id("mechanicalgraphbuffer"), MechanicalGraphBuffer::new, MechanicalGraphBuffer.CODEC);
 	
 	private Map<ResourceKey<Level>, Set<BlockPos>> positions = new HashMap<>();
 	
 	private MechanicalGraphBuffer() {}
-	private static MechanicalGraphBuffer create(@Nullable ServerLevel level)
-	{
-		return new MechanicalGraphBuffer();
-	}
-	private static Codec<MechanicalGraphBuffer> codec(@Nullable ServerLevel level)
-	{
-		return CODEC;
-	}
 	
 	/**
 	 * {@return MechanicalGraphBuffer for the overworld}

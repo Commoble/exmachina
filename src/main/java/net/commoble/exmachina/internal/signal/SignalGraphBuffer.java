@@ -11,7 +11,6 @@ import java.util.Set;
 
 import org.jetbrains.annotations.ApiStatus;
 import org.jspecify.annotations.NonNull;
-import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -48,17 +47,9 @@ import net.minecraft.world.level.saveddata.SavedDataType;
 public final class SignalGraphBuffer extends SavedData
 {
 	private static final Codec<SignalGraphBuffer> CODEC = MapCodec.unitCodec(SignalGraphBuffer::new); 
-	private static final SavedDataType<SignalGraphBuffer> TYPE = new SavedDataType<>(ExMachina.id("signalgraphbuffer"), SignalGraphBuffer::create, SignalGraphBuffer::codec, null);
+	private static final SavedDataType<SignalGraphBuffer> TYPE = new SavedDataType<>(ExMachina.id("signalgraphbuffer"), SignalGraphBuffer::new, SignalGraphBuffer.CODEC);
 
 	private SignalGraphBuffer() {}
-	private static SignalGraphBuffer create(@Nullable ServerLevel level)
-	{
-		return new SignalGraphBuffer();
-	}
-	private static Codec<SignalGraphBuffer> codec(@Nullable ServerLevel level)
-	{
-		return CODEC;
-	}
 	
 	private Map<ResourceKey<Level>, Set<BlockPos>> positions = new HashMap<>();
 

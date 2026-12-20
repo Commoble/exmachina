@@ -11,9 +11,9 @@ import net.minecraft.world.level.block.state.BlockState;
 public interface CircuitManager
 {
 	/**
-	 * Gets the CircuitManager for a given ServerLevel
+	 * Gets the CircuitManager for a given ServerLevel.
 	 * @param level ServerLevel to get the CircuitManager for
-	 * @return CircuitManager for that ServerLevel
+	 * @return CircuitManager for that ServerLevel. Avoid storing this long-term anywhere as it may reference the level internally
 	 */
 	public static CircuitManager get(ServerLevel level)
 	{

@@ -41,7 +41,7 @@ public sealed interface NodeShape permits NodeShape.Cube, NodeShape.Side, NodeSh
 			});
 	
 	/** codec but stream **/
-	public static final StreamCodec<ByteBuf, NodeShape> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
+	public static final StreamCodec<ByteBuf, NodeShape> STREAM_CODEC = ByteBufCodecs.fromCodecTrusted(CODEC);
 			
 	/**
 	 * {@return NodeShape which encompasses an entire BlockPos}

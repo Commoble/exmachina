@@ -7,7 +7,6 @@ import java.util.Map;
 import java.util.Set;
 
 import org.jetbrains.annotations.ApiStatus;
-import org.jspecify.annotations.Nullable;
 
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.MapCodec;
@@ -26,21 +25,13 @@ import net.minecraft.world.level.saveddata.SavedDataType;
  * Transient cache of power graph circuits for a given ServerLevel
  */
 @ApiStatus.Internal
-public class LevelCircuitManager extends SavedData implements CircuitManager
+public class LevelCircuitManager extends SavedData
 {
-	private static final SavedDataType<LevelCircuitManager> TYPE = new SavedDataType<>(ExMachina.id("circuit_manager"), LevelCircuitManager::create, LevelCircuitManager::codec);
+	private static final SavedDataType<LevelCircuitManager> TYPE = new SavedDataType<>(ExMachina.id("circuit_manager"), LevelCircuitManager::new, LevelCircuitManager.CODEC);
 
-	private static LevelCircuitManager create(@Nullable ServerLevel level)
-	{
-		return new LevelCircuitManager(level);
-	}
-	private static Codec<LevelCircuitManager> codec(@Nullable ServerLevel level)
-	{
-		return MapCodec.unitCodec(() -> new LevelCircuitManager(level));
-	}
+	public static final Codec<LevelCircuitManager> CODEC = MapCodec.unitCodec(() -> new LevelCircuitManager()); 
 	
 	private Map<BlockPos, Circuit> circuitMap = new HashMap<>();
-	private final @Nullable ServerLevel level;
 	private int lastKnownGeneration = 0;
 	
 	/**
@@ -48,23 +39,17 @@ public class LevelCircuitManager extends SavedData implements CircuitManager
 	 * @param level ServerLevel to get the LevelCircuitManager for
 	 */
 	@ApiStatus.Internal
-	public static LevelCircuitManager getOrCreate(ServerLevel level)
+	public static CircuitManager getOrCreate(ServerLevel level)
 	{
-		return level.getDataStorage().computeIfAbsent(TYPE);
+		return new LevelCircuitManagerWrapper(level.getDataStorage().computeIfAbsent(TYPE), level);
 	}
 	
-	private LevelCircuitManager(@Nullable ServerLevel level)
+	private LevelCircuitManager()
 	{
-		this.level = level;
 	}
 	
-	@Override
-	public Circuit getCircuit(BlockPos pos)
+	public Circuit getCircuit(ServerLevel serverLevel, BlockPos pos)
 	{
-		ServerLevel serverLevel = this.level;
-		if (serverLevel == null)
-			return Circuit.empty();
-		
 		// if data has been reloaded, dump the circuit map
 		int actualGeneration = ComponentBaker.get().generation();
 		if (this.lastKnownGeneration != actualGeneration)
@@ -93,17 +78,12 @@ public class LevelCircuitManager extends SavedData implements CircuitManager
 		}
 	}
 
-	@Override
-	public void onBlockUpdate(BlockState newState, BlockPos updatedPos)
+	public void onBlockUpdate(ServerLevel serverLevel, BlockPos updatedPos, BlockState newState)
 	{
-		ServerLevel serverLevel = this.level;
-		if (serverLevel == null)
-			return;
-		
 		List<BlockPos> positionsToRemove = new ArrayList<>(); // no two circuit instances *should* share any blockpos
 		
 		// first, if the block was in an extant circuit, mark the position for removal
-		Circuit circuit = this.getCircuit(updatedPos);
+		Circuit circuit = this.getCircuit(serverLevel, updatedPos);
 		if (circuit.isPresent())
 		{
 			var components = circuit.components();
@@ -134,7 +114,7 @@ public class LevelCircuitManager extends SavedData implements CircuitManager
 			Set<BlockPos> newConnections = newComponent.connector().connectedPositions(serverLevel, updatedPos);
 			for (BlockPos newConnectionPos : newConnections)
 			{
-				Circuit circuitToConnectTo = this.getCircuit(newConnectionPos);
+				Circuit circuitToConnectTo = this.getCircuit(serverLevel, newConnectionPos);
 				if (circuitToConnectTo.isPresent())
 				{
 					var componentsToConnectTo = circuitToConnectTo.components();
@@ -162,7 +142,6 @@ public class LevelCircuitManager extends SavedData implements CircuitManager
 		positionsToRemove.forEach(this.circuitMap::remove);
 	}
 
-	@Override
 	public void invalidateCircuit(BlockPos pos)
 	{
 		Circuit circuit = this.circuitMap.getOrDefault(pos, Circuit.empty());
@@ -179,5 +158,28 @@ public class LevelCircuitManager extends SavedData implements CircuitManager
 	public boolean isDirty()
 	{
 		return false; // never save file
+	}
+	
+	public static record LevelCircuitManagerWrapper(LevelCircuitManager manager, ServerLevel level) implements CircuitManager
+	{
+
+		@Override
+		public Circuit getCircuit(BlockPos pos)
+		{
+			return manager.getCircuit(level, pos);
+		}
+
+		@Override
+		public void onBlockUpdate(BlockState newState, BlockPos pos)
+		{
+			manager.onBlockUpdate(level, pos, newState);
+		}
+
+		@Override
+		public void invalidateCircuit(BlockPos pos)
+		{
+			manager.invalidateCircuit(pos);
+		}
+		
 	}
 }
