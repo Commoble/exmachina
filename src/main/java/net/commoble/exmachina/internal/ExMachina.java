@@ -159,7 +159,7 @@ public class ExMachina
 		event.create(new RegistryBuilder<>(ExMachinaRegistries.CONNECTOR_TYPE));
 		event.create(new RegistryBuilder<>(ExMachinaRegistries.STATIC_PROPERTY_TYPE));
 		event.create(new RegistryBuilder<>(ExMachinaRegistries.DYNAMIC_PROPERTY_TYPE));
-		event.create(new RegistryBuilder<>(ExMachinaRegistries.DYNAMIC_PROPERTY_TYPE));
+		event.create(new RegistryBuilder<>(ExMachinaRegistries.SIGNAL_COMPONENT_TYPE));
 		event.create(new RegistryBuilder<>(ExMachinaRegistries.MECHANICAL_COMPONENT_TYPE));
 	}
 	

@@ -1,3 +1,6 @@
+## 26.4.1.1
+* Fix crash on startup
+
 ## 26.4.1.0
 * Update to MC 26.4.1
 
